@@ -22,14 +22,14 @@ small{color:var(--mu)}
 #cb{position:fixed;left:50%;top:30%;transform:translateX(-50%);font:800 40px system-ui;color:var(--adv);pointer-events:none;opacity:0;z-index:9}#cb.s{animation:p .8s}@keyframes p{0%{opacity:1;transform:translateX(-50%) scale(.6)}100%{opacity:0;transform:translateX(-50%) translateY(-40px) scale(1.3)}}
 </style></head><body><main>
 <h2 style="margin:4px 0">英打單字練習</h2>
-<div class="bar" id="tabs"><button>無盡模式</button><button>按順序練習</button><button>英翻中模式bata</button></div>
+<div class="bar" id="tabs"><button>無盡模式</button><button>按順序練習</button><button>英翻中模式 <small style="color:var(--adv);font-weight:700">BETA</small></button></div>
 <div class="bar"><select id="lv"><option value="0">全部單字</option><option value="1">基本 1200</option><option value="2">進階 800</option></select>
-<label><input type="checkbox" id="hint" checked> 注音提示</label><button id="sp">🔊 發音</button><button id="gear">⚙ 設定</button></div>
+<label><input type="checkbox" id="hint" checked> 注音提示</label><button id="sp">🔊 發音</button><button id="kb" style="display:none">⌨ 鍵盤</button><button id="gear">⚙ 設定</button></div>
 <div id="pn" hidden><b>特效設定</b>
 <label>特效品質 <select id="qs"><option value="0">低（最流暢）</option><option value="1">中</option><option value="2">高（含發光）</option></select></label>
 <label>五行與靈感主題 <select id="th"><option value="0">無</option><option value="1">金</option><option value="2">木</option><option value="3">水</option><option value="4">火</option><option value="5">土</option><option value="6">海藍鯊鯊風</option><option value="7">海賊紅風</option><option value="8">兔子橘藍風</option><option value="9">粉紅電子風</option></select></label>
 <label><input type="checkbox" data-k="a"> 背景飄動（五行主題）</label><label><input type="checkbox" data-k="p"> 按鍵粒子</label><label><input type="checkbox" data-k="f"> 完成單字彩帶</label><label><input type="checkbox" data-k="c"> 連擊特效（光暈、每 10 連擊提示）</label><label><input type="checkbox" data-k="x"> 打錯震動</label><label><input type="checkbox" data-k="s"> 打字音效</label><label><input type="checkbox" data-k="v"> 無盡模式自動朗讀</label>
-<b>清除紀錄</b><button id="c1">清除按順序進度</button><button id="c2">清除最高連擊與統計</button><button id="c3">清除全部資料與設定</button></div><div id="cb"></div>
+<b>清除紀錄</b><button id="c1">清除按順序進度</button><button id="c2">清除最高連擊與統計</button><button id="c3">清除全部資料與設定</button></div><div id="cb"></div><input id="mi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="typing" style="position:fixed;left:0;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0">
 <div id="st"></div>
 <div style="margin-top:20px"><span id="tag"></span></div>
 <div id="w"></div><div id="zy"></div><div id="mn"></div>
@@ -82,7 +82,7 @@ W.forEach(w=>{w[3]=mk(w[1]);w[4]=w[0].replace(/ ?\(.*$/,'').split('/')[0].trim()
 function toSeq(z){const r=[];z.split(' ').forEach(s=>{const a=[...s];if(!'ˊˇˋ'.includes(a[a.length-1]))a.push('ˉ');a.forEach(c=>r.push({s:c,k:c=='ˉ'?' ':String(Z[c])}))});return r}
 function ld(){try{return+localStorage.getItem('s'+lv)||0}catch(e){return 0}}
 function sv(){try{localStorage.setItem('s'+lv,idx)}catch(e){}}
-function init(){clearTimeout(tm);pool=W.filter(w=>(lv==0||(lv==1)==(w[2]==0))&&(mode!=2||w[3]));if(!pool.length){cur=null;$('w').innerHTML='這個範圍還沒有注音資料';$('zy').innerHTML=$('mn').textContent=$('tip').textContent='';return}idx=mode==1?ld()%pool.length:0;bag=[];ok=er=t0=combo=0;next(1)}
+function init(){clearTimeout(tm);$('kb').style.display=mode<2?'':'none';if(mode==2)mi.blur();pool=W.filter(w=>(lv==0||(lv==1)==(w[2]==0))&&(mode!=2||w[3]));if(!pool.length){cur=null;$('w').innerHTML='這個範圍還沒有注音資料';$('zy').innerHTML=$('mn').textContent=$('tip').textContent='';return}idx=mode==1?ld()%pool.length:0;bag=[];ok=er=t0=combo=0;next(1)}
 function next(first){
  if(mode==1){if(!first)idx=(idx+1)%pool.length;cur=pool[idx];sv()}
  else{if(!bag.length)bag=[...pool].sort(()=>Math.random()-.5);cur=bag.pop()}
@@ -93,7 +93,7 @@ function draw(){
  pp=-1;$('tag').textContent=adv?'進階 800':'基本 1200';$('tag').className=adv?'adv':'';
  $('mn').textContent=mode!=2||(ph==1&&zp>=seq.length)?cur[1]:'？';
  $('zy').innerHTML=mode==2&&ph==1?seq.map((s,i)=>i<zp?s.s:$('hint').checked?`<span class="h">${s.s}</span>`:'○').join(''):'';
- $('tip').textContent=(cur[0]!=cur[4]?cur[0]+' ・ ':'')+(mode==2?(ph==0?'先依序打出英文拼法':'再用注音鍵位打出中文意思'):mode==0?'打完單字會念一次':`第 ${idx+1} / ${pool.length} 字`);
+ $('tip').textContent=(cur[0]!=cur[4]?cur[0]+' ・ ':'')+(mode==2?`測試版 BETA ・ 目前可練 ${pool.length} 字 ・ `+(ph==0?'先依序打出英文拼法':'再用注音鍵位打出中文意思'):mode==0?'打完單字會念一次':`第 ${idx+1} / ${pool.length} 字`);
  stat()}
 function stat(){const m=t0?(Date.now()-t0)/60000:0;
  $('st').textContent=`WPM ${m>0.02?Math.round(ok/5/m):0} ・ 正確率 ${ok+er?Math.round(ok/(ok+er)*100):100}% ・ 連擊 ${combo}（最高 ${best}）`}
@@ -102,8 +102,7 @@ function hit(){ok++;combo++;if(combo>best){best=combo;try{localStorage.setItem('
  if(C.c&&combo%10==0){const b=$('cb');b.textContent='連擊 ×'+combo+'！';b.classList.remove('s');void b.offsetWidth;b.classList.add('s');burst(innerWidth/2,innerHeight*.3,40,6)}}
 function miss(){er++;combo=0;snd(160,.12);if(!C.x)return;const w=$('w');w.classList.remove('x');void w.offsetWidth;w.classList.add('x');setTimeout(()=>w.classList.remove('x'),250)}
 function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur[4]);u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
-addEventListener('keydown',e=>{
- if(!cur||busy||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;let K=e.key;if(K.length>1){const m=/^(?:Key|Digit)(.)$/.exec(e.code);K=m?m[1]:({Comma:',',Period:'.',Semicolon:';',Slash:'/',Minus:'-',Space:' ',Quote:"'"})[e.code]||''}if(!K)return;K=K.toLowerCase();e.preventDefault();if(!t0)t0=Date.now();
+function press(K){if(!cur||busy)return;if(!t0)t0=Date.now();
  if(ph==0){
   if(K==cur[4][pos].toLowerCase()){pos++;pp=pos-1;hit()}else miss();
   if(pos>=cur[4].length){
@@ -111,7 +110,14 @@ addEventListener('keydown',e=>{
    else{busy=1;done();if(mode==0&&C.v)speak();tm=setTimeout(next,mode==0?1000:600)}}
  }else{
   if(K==seq[zp].k){zp++;hit();if(zp>=seq.length){busy=1;done();tm=setTimeout(next,1100)}}else miss();
- }draw()});
+ }draw()}
+addEventListener('keydown',e=>{if(!cur||busy||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;let K=e.key;if(K.length>1){const m=/^(?:Key|Digit)(.)$/.exec(e.code);K=m?m[1]:({Comma:',',Period:'.',Semicolon:';',Slash:'/',Minus:'-',Space:' ',Quote:"'"})[e.code]||''}if(!K)return;e.preventDefault();press(K.toLowerCase())});
+const mi=$('mi');let pv='';
+mi.addEventListener('input',e=>{const v=mi.value;if(v.length>pv.length&&v.startsWith(pv))[...v.slice(pv.length)].forEach(c=>press(c.toLowerCase()));pv=v;if(!e.isComposing&&v.length>20){mi.value='';pv=''}});
+mi.addEventListener('blur',()=>{mi.value='';pv=''});
+$('kb').onclick=()=>mi.focus();
+$('w').onclick=()=>{if(mode<2)mi.focus()};
+document.addEventListener('click',e=>{if(mode<2&&matchMedia('(pointer:coarse)').matches&&!e.target.closest('#pn,button,select,label'))mi.focus()});
 const tb=[...$('tabs').children];
 tb.forEach((b,i)=>b.onclick=()=>{mode=i;tb.forEach((x,j)=>x.classList.toggle('on',i==j));b.blur();init()});
 $('lv').onchange=e=>{lv=+e.target.value;e.target.blur();init()};
